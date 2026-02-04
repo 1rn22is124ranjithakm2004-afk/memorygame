@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Memory Game</title>
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+  }
+
+  .game {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+.card {
+  width: 80px;
+  height: 80px;
+  background: #4CAF50;
+  color: white;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.card.hidden {
+  color: transparent;
+}
+
+  </style>
+
+</head>
+<body>
+
+  <h1>Greek Alphabet Memory Game</h1>
+  <p>Score: <span id="score">100</span></p>
+<div class="game">
+  <div class="card hidden" data-letter="α">α</div>
+  <div class="card hidden" data-letter="β">β</div>
+  <div class="card hidden" data-letter="γ">γ</div>
+  <div class="card hidden" data-letter="δ">δ</div>
+  <div class="card hidden" data-letter="α">α</div>
+  <div class="card hidden" data-letter="β">β</div>
+  <div class="card hidden" data-letter="γ">γ</div>
+  <div class="card hidden" data-letter="δ">δ</div>
+</div>
+<script>
+  const cards = document.querySelectorAll('.card');
+shuffleCards();
+
+function shuffleCards() {
+  cards.forEach(card => {
+    let randomPos = Math.floor(Math.random() * 100);
+    card.style.order = randomPos;
+  });
+}
+
+  const scoreDisplay = document.getElementById('score');
+
+  let firstCard = null;
+  let secondCard = null;
+  let lockBoard = false;
+  let score = 100;
+  let matchedPairs = 0;
+  const totalPairs = cards.length / 2;
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+
+      if (lockBoard) return;
+      if (card === firstCard) return;
+      if (!card.classList.contains('hidden')) return;
+
+      card.classList.remove('hidden');
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      lockBoard = true;
+
+      if (firstCard.dataset.letter === secondCard.dataset.letter) {
+        matchedPairs++;
+        resetTurn();
+
+        if (matchedPairs === totalPairs) {
+          setTimeout(() => {
+            alert("🎉 You Win! All cards matched.");
+          }, 300);
+        }
+      } else {
+        score -= 4;
+        scoreDisplay.textContent = score;
+
+        setTimeout(() => {
+          firstCard.classList.add('hidden');
+          secondCard.classList.add('hidden');
+          resetTurn();
+
+          if (score <= 0) {
+            alert("❌ Game Over! Score reached 0.");
+            location.reload();
+          }
+        }, 1000);
+      }
+    });
+  });
+
+  function resetTurn() {
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+  }
+</script>
+
+
+
+
+
+  </body>
+
+</html>
